@@ -25,6 +25,15 @@ const (
 	AutoUpdateOff = "off"
 )
 
+// autoByDefault are the npm packages outside the community's scope that
+// update by themselves until the user says otherwise. Each is named whole,
+// not by its scope, and is here because magpie's maintainers put it here:
+// nothing a package or a partner's entry says adds it. Being listed changes
+// nothing else: it isn't Official.
+var autoByDefault = []string{
+	"@aihubmix/magpie-cloud",
+}
+
 // AutoUpdates is whether magpie updates e by itself now: what its switch
 // says (AutoUpdateWanted), and never while it is turned off.
 func AutoUpdates(e Entry) bool {
@@ -33,8 +42,9 @@ func AutoUpdates(e Entry) bool {
 
 // AutoUpdateWanted is what e's Automatic updates switch says, whether or
 // not the plugin is on: the user's own choice, and with none magpie's
-// default: the community's npm packages update by themselves, anyone
-// else's, or one from a git repository, waits for the reader. Never one
+// default: the community's npm packages and those of autoByDefault update
+// by themselves, anyone else's, or one from a git repository, waits for
+// the reader. Never one
 // pinned to a version (the user chose it) or from a folder (it has no
 // versions), which have no switch. A plugin turned off keeps its choice
 // and doesn't update until it is on again (AutoUpdates); the switch read
@@ -50,7 +60,8 @@ func AutoUpdateWanted(e Entry) bool {
 	case AutoUpdateOff:
 		return false
 	}
-	return !IsGit(e.Spec) && Official(Name(e.Spec))
+	name := Name(e.Spec)
+	return !IsGit(e.Spec) && (Official(name) || slices.Contains(autoByDefault, name))
 }
 
 // SetAutoUpdate keeps the user's choice of whether magpie updates the

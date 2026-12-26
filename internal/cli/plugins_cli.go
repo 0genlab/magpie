@@ -33,7 +33,7 @@ const pluginUsage = `usage: magpie plugin [list] [--json]
        magpie plugin rm <name>                     remove one
        magpie plugin update                        install the newest version of each one that is on
        magpie plugin on|off <name>                 turn one on or off
-       magpie plugin autoupdate <name> [on|off|default] show or set whether magpie updates it by itself (default: the magpie community's do, anyone else's wait for you)
+       magpie plugin autoupdate <name> [on|off|default] show or set whether magpie updates it by itself (default: the magpie community's do, and a few magpie lists; anyone else's wait for you)
        magpie plugin options <name> [<json> | off] show or set what a plugin is handed: the switches it declares for its provider (as its editor's Plugin options), else a middleware's ctx.options
        magpie plugin use <name> <provider>         have this plugin serve a provider another plugin signs in to as well
        magpie plugin login <provider> [<method>] [--account <user>] [--no-open] sign in to a provider a plugin adds; --account signs in to that account again, --no-open prints the link to open in the browser you sign in with (BROWSER names the browser it opens in)

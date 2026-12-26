@@ -27,6 +27,7 @@ func TestCheckUpdatesFollowsTheUsersChoice(t *testing.T) {
 		oursHeld  = "@magpie-community/opencode-kiro-auth" // switched off: waits
 		theirs    = "opencode-gemini-auth"                 // default: waits
 		theirsOn  = "opencode-other-auth"                  // switched on: updates
+		listed    = "@aihubmix/magpie-cloud"               // autoByDefault: updates
 		pinnedOn  = "@magpie-community/opencode-grok-auth" // pinned: waits, whatever it says
 		gitOn     = "github:me/git-on"
 		gitWaits  = "github:me/git-waits"
@@ -38,13 +39,14 @@ func TestCheckUpdatesFollowsTheUsersChoice(t *testing.T) {
 		{Spec: oursHeld + "@latest", AutoUpdate: AutoUpdateOff},
 		{Spec: theirs + "@latest"},
 		{Spec: theirsOn + "@latest", AutoUpdate: AutoUpdateOn},
+		{Spec: listed + "@latest"},
 		{Spec: pinnedOn + "@0.1.2", AutoUpdate: AutoUpdateOn},
 		{Spec: gitOn, AutoUpdate: AutoUpdateOn},
 		{Spec: gitWaits},
 	}}); err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range []string{ours, oursHeld, theirs, theirsOn, pinnedOn} {
+	for _, p := range []string{ours, oursHeld, theirs, theirsOn, listed, pinnedOn} {
 		installedAt(t, p, "0.1.2")
 	}
 	// the git ones as bun installs them: named by plugins/package.json,
@@ -59,7 +61,7 @@ func TestCheckUpdatesFollowsTheUsersChoice(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	latest := map[string]string{ours: "0.1.4", oursHeld: "0.1.4", theirs: "1.0.0", theirsOn: "1.0.0", pinnedOn: "0.1.4"}
+	latest := map[string]string{ours: "0.1.4", oursHeld: "0.1.4", theirs: "1.0.0", theirsOn: "1.0.0", listed: "0.2.1", pinnedOn: "0.1.4"}
 	var installed, fetched []string
 	was, wasInstall, wasHead, wasReinstall := latestOf, installNewest, gitHeadOf, reinstallGit
 	t.Cleanup(func() { latestOf, installNewest, gitHeadOf, reinstallGit = was, wasInstall, wasHead, wasReinstall })
@@ -80,7 +82,7 @@ func TestCheckUpdatesFollowsTheUsersChoice(t *testing.T) {
 		t.Fatal(err)
 	}
 	slices.Sort(installed)
-	if want := []string{ours, theirsOn}; !slices.Equal(installed, want) {
+	if want := []string{listed, ours, theirsOn}; !slices.Equal(installed, want) {
 		t.Fatalf("installed %v, want %v", installed, want)
 	}
 	if !slices.Equal(fetched, []string{gitOn}) {
@@ -91,7 +93,7 @@ func TestCheckUpdatesFollowsTheUsersChoice(t *testing.T) {
 		made = append(made, x.Package)
 	}
 	slices.Sort(made)
-	if want := []string{theirsOn, ours, gitOnName}; !slices.Equal(made, slices.Sorted(slices.Values(want))) {
+	if want := []string{theirsOn, ours, listed, gitOnName}; !slices.Equal(made, slices.Sorted(slices.Values(want))) {
 		t.Fatalf("Updated %v, want %v", made, want)
 	}
 	var waiting []string
@@ -107,7 +109,7 @@ func TestCheckUpdatesFollowsTheUsersChoice(t *testing.T) {
 	for _, tc := range []struct {
 		spec string
 		auto bool
-	}{{ours + "@latest", true}, {oursHeld + "@latest", false}, {theirs + "@latest", false}, {theirsOn + "@latest", true}, {pinnedOn + "@0.1.2", false}, {gitOn, true}, {gitWaits, false}} {
+	}{{ours + "@latest", true}, {oursHeld + "@latest", false}, {theirs + "@latest", false}, {theirsOn + "@latest", true}, {listed + "@latest", true}, {pinnedOn + "@0.1.2", false}, {gitOn, true}, {gitWaits, false}} {
 		i := slices.IndexFunc(Load().Plugins, func(e Entry) bool { return e.Spec == tc.spec })
 		if got := AutoUpdates(Load().Plugins[i]); got != tc.auto {
 			t.Errorf("AutoUpdates(%s) = %v, want %v", tc.spec, got, tc.auto)
@@ -183,7 +185,7 @@ func TestAutoUpdateChoiceKept(t *testing.T) {
 // false for every turned-off one. The switch drew AutoUpdates, so on a
 // turned-off plugin a click on "on" came back off, every time.
 func TestAutoUpdateWantedWhileTurnedOff(t *testing.T) {
-	const ours, theirs = "@magpie-community/opencode-zed-auth@latest", "opencode-gemini-auth@latest"
+	const ours, theirs, listed = "@magpie-community/opencode-zed-auth@latest", "opencode-gemini-auth@latest", "@aihubmix/magpie-cloud"
 	for _, tc := range []struct {
 		e            Entry
 		wanted, auto bool
@@ -195,6 +197,15 @@ func TestAutoUpdateWantedWhileTurnedOff(t *testing.T) {
 		{Entry{Spec: theirs, Off: true}, false, false},
 		{Entry{Spec: theirs, Off: true, AutoUpdate: AutoUpdateOn}, true, false},
 		{Entry{Spec: theirs, AutoUpdate: AutoUpdateOn}, true, true},
+		// autoByDefault: that package alone, the user's choice first, and
+		// no switch where the others have none
+		{Entry{Spec: listed}, true, true},
+		{Entry{Spec: listed + "@latest"}, true, true},
+		{Entry{Spec: listed + "@latest", Off: true}, true, false},
+		{Entry{Spec: listed + "@latest", AutoUpdate: AutoUpdateOff}, false, false},
+		{Entry{Spec: listed + "@0.2.0"}, false, false},
+		{Entry{Spec: "@aihubmix/magpie-other@latest"}, false, false},
+		{Entry{Spec: "github:aihubmix/magpie-cloud"}, false, false},
 		{Entry{Spec: "github:me/repo", Off: true, AutoUpdate: AutoUpdateOn}, true, false},
 		{Entry{Spec: "github:me/repo", AutoUpdate: AutoUpdateOn}, true, true},
 		{Entry{Spec: "github:me/repo"}, false, false},

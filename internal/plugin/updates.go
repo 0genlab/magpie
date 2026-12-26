@@ -2,7 +2,7 @@ package plugin
 
 // Plugin updates, as magpie keeps itself up to date: the community's
 // plugins (@magpie-community/*, the ones the built-in subscriptions move
-// onto) update by themselves, a little after magpie starts and every hour; anyone else's new version waits for the reader, who sees a dot
+// onto) and those of autoByDefault update by themselves, a little after magpie starts and every hour; anyone else's new version waits for the reader, who sees a dot
 // on Plugins and updates it with a click. Each plugin's own switch
 // turns that on or off (AutoUpdates). A plugin pinned to a version stays
 // on it. Updating never cuts a reply streaming through a plugin:

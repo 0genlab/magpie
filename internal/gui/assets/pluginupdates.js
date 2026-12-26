@@ -4,7 +4,7 @@
 // pmAuto: an installed plugin's own Automatic updates switch, the last of
 // its page's facts (@ApocalypseYun on X: 插件能不能允许用户来设置是否自动
 // 更新呢？). Off by default for anyone else's, on for the magpie
-// community's; what the user picks is kept in plugins.json (autoUpdate),
+// community's and the few magpie lists (autoByDefault); what the user picks is kept in plugins.json (autoUpdate),
 // shown as it is (autoWanted) on a plugin turned off too, and the hourly
 // look follows it (plugin.AutoUpdates) while the plugin is on. A plugin a
 // subscription was moved onto still gets the version that subscription
